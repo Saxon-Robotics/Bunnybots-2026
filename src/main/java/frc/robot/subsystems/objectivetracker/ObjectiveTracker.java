@@ -97,7 +97,6 @@ public class ObjectiveTracker extends SubsystemBase {
   @Getter private int ovenCakes;
 
   private final Queue<GamePiece> traderPieces = new ArrayDeque<>(3);
-  private String[] traderPieceNames = new String[0];
   private static final double TRADER_COUNT_DEBOUNCE_SEC = 0.1;
   private int pendingTraderCount;
   private double pendingTraderCountSince;
@@ -105,7 +104,6 @@ public class ObjectiveTracker extends SubsystemBase {
   private int heldScoringIndex;
 
   private final int[] freeSlots = new int[3];
-  private final int[] pantryLevelCounts = new int[3];
 
   @Getter @Setter private boolean collectingCake;
 
@@ -145,27 +143,9 @@ public class ObjectiveTracker extends SubsystemBase {
                 }));
   }
 
-  /**
-   * What a piece picked up right now is assumed to be: a cake if the robot is closer to the ramp
-   * than to either depot, otherwise a carrot.
-   */
-  private GamePiece currentPickupType() {
-    if (collectingCake) return GamePiece.CARROT_CAKE;
-    boolean isRed = RobotUtil.isRedAlliance();
-    Translation2d robot = drive.getPose().getTranslation();
-    double rampDist =
-        robot.getSquaredDistance(AutoAlign.Target.RAMP.getPose(isRed).getTranslation());
-    double depotDist =
-        Math.min(
-            robot.getSquaredDistance(AutoAlign.Target.SIDE_DEPOT.getPose(isRed).getTranslation()),
-            robot.getSquaredDistance(AutoAlign.Target.REAR_DEPOT.getPose(isRed).getTranslation()));
-    return rampDist < depotDist ? GamePiece.CARROT_CAKE : GamePiece.CARROT;
-  }
-
   @Override
   public void periodic() {
-    // uncomment this when ready
-    //    updatePantryFromVision();
+    updatePantryFromVision();
 
     if (RobotUtil.isRedAlliance() != freeSlotsForRed) updateFreeSlots();
 
@@ -175,15 +155,11 @@ public class ObjectiveTracker extends SubsystemBase {
 
     updateTraderPieces();
 
-    Logger.recordOutput("ObjectiveTracker/TraderPieces", traderPieceNames);
+    Logger.recordOutput("ObjectiveTracker/TraderPieces", traderPieces.toArray(new GamePiece[0]));
     Logger.recordOutput("ObjectiveTracker/OvenCarrots", ovenCarrots);
     Logger.recordOutput("ObjectiveTracker/OvenCakes", ovenCakes);
     Logger.recordOutput("ObjectiveTracker/CakesCollected", cakesCollected);
     Logger.recordOutput("ObjectiveTracker/CakeReady", isCakeReady());
-    for (int level = 0; level < 3; level++) {
-      pantryLevelCounts[level] = getPantryCount(level);
-    }
-    Logger.recordOutput("ObjectiveTracker/PantryLevelCounts", pantryLevelCounts);
     Logger.recordOutput("ObjectiveTracker/PantryCakes", pantryCakes);
     Logger.recordOutput("ObjectiveTracker/FreeSlots", freeSlots);
     Logger.recordOutput("ObjectiveTracker/StockedUp", isStockedUp());
@@ -207,7 +183,6 @@ public class ObjectiveTracker extends SubsystemBase {
     for (int i = 0; i < pendingTraderCount; i++) {
       traderPieces.add(GamePiece.CARROT);
     }
-    refreshTraderPieceNames();
     gripperHeld = gripper.isLoaded() ? GamePiece.CARROT : null;
   }
 
@@ -233,18 +208,30 @@ public class ObjectiveTracker extends SubsystemBase {
           ovenCarrots++;
         }
       }
-    } else if (diff > 0) {
+    } else {
       GamePiece type = currentPickupType();
       for (int i = 0; i < diff; i++) {
         traderPieces.add(type);
         if (type == GamePiece.CARROT_CAKE) cakesCollected++;
       }
     }
-    refreshTraderPieceNames();
   }
 
-  private void refreshTraderPieceNames() {
-    traderPieceNames = traderPieces.stream().map(GamePiece::name).toArray(String[]::new);
+  /**
+   * What a piece picked up right now is assumed to be: a cake if the robot is closer to the ramp
+   * than to either depot, otherwise a carrot.
+   */
+  private GamePiece currentPickupType() {
+    if (collectingCake) return GamePiece.CARROT_CAKE;
+    boolean isRed = RobotUtil.isRedAlliance();
+    Translation2d robot = drive.getPose().getTranslation();
+    double rampDist =
+        robot.getSquaredDistance(AutoAlign.Target.RAMP.getPose(isRed).getTranslation());
+    double depotDist =
+        Math.min(
+            robot.getSquaredDistance(AutoAlign.Target.SIDE_DEPOT.getPose(isRed).getTranslation()),
+            robot.getSquaredDistance(AutoAlign.Target.REAR_DEPOT.getPose(isRed).getTranslation()));
+    return rampDist < depotDist ? GamePiece.CARROT_CAKE : GamePiece.CARROT;
   }
 
   private boolean isNearOven() {

@@ -1,6 +1,6 @@
 package frc.robot.commands;
 
-import static frc.robot.commands.SelfDrivingConstants.*;
+import static frc.robot.subsystems.objectivetracker.SelfDrivingConstants.*;
 import static frc.robot.util.AutoAlign.Target.*;
 
 import edu.wpi.first.math.geometry.Pose2d;
