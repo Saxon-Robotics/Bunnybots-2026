@@ -19,11 +19,13 @@ public class Pivot extends Motor<PivotIO, PivotIOInputsAutoLogged> {
   private Supplier<Rotation3d> rotationOffset;
   private int pitchSign;
   private final String robotComponentsKey;
+  private final String setpointDegKey;
 
   public Pivot(String name, PivotIO io, EncoderIO encoderIO, BooleanSupplier brakeMode) {
     super(name, io, new PivotIOInputsAutoLogged(), encoderIO, brakeMode);
     io.configure(true, false);
     this.robotComponentsKey = name + "/RobotComponents";
+    this.setpointDegKey = name + "/SetpointDeg";
   }
 
   public Pivot(String name, PivotIO io, EncoderIO encoderIO) {
@@ -99,8 +101,8 @@ public class Pivot extends Motor<PivotIO, PivotIOInputsAutoLogged> {
 
     io.setPosition(slot, angle);
     mode = MotorIO.MotorIOMode.POSITION_CONTROL;
-    Logger.recordOutput(name + "/SetpointDeg", angle.in(Degrees));
-    Logger.recordOutput(name + "/MotorMode", mode);
+    Logger.recordOutput(setpointDegKey, angle.in(Degrees));
+    Logger.recordOutput(modeKey, mode);
   }
 
   public void runPosition(Angle angle) {

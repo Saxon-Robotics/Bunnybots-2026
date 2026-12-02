@@ -19,6 +19,8 @@ public class LinearSystem extends Motor<LinearSystemIO, LinearSystemIOInputsAuto
   private final Function<Angle, Distance> angleToDistance;
   private final Pose3d[] visualizedComponents;
   private final String robotComponentsKey;
+  private final String setpointRadKey;
+  private final String setpointRPSKey;
 
   private LinearSystem(
       String name,
@@ -34,6 +36,8 @@ public class LinearSystem extends Motor<LinearSystemIO, LinearSystemIOInputsAuto
     this.angleToDistance = angleToDistance;
     this.visualizedComponents = new Pose3d[numStages];
     this.robotComponentsKey = name + "/RobotComponents";
+    this.setpointRadKey = name + "/SetpointRad";
+    this.setpointRPSKey = name + "/SetpointRPS";
   }
 
   /** {@inheritDoc} */
@@ -59,8 +63,8 @@ public class LinearSystem extends Motor<LinearSystemIO, LinearSystemIOInputsAuto
 
     io.setPosition(angle);
     mode = MotorIO.MotorIOMode.POSITION_CONTROL;
-    Logger.recordOutput(name + "/SetpointRad", angle.in(Radians));
-    Logger.recordOutput(name + "/MotorMode", mode);
+    Logger.recordOutput(setpointRadKey, angle.in(Radians));
+    Logger.recordOutput(modeKey, mode);
   }
 
   public void runPosition(Distance position) {
@@ -76,8 +80,8 @@ public class LinearSystem extends Motor<LinearSystemIO, LinearSystemIOInputsAuto
 
     io.setVelocity(rps);
     mode = MotorIO.MotorIOMode.VELOCITY_CONTROL;
-    Logger.recordOutput(name + "/SetpointRPS", rps);
-    Logger.recordOutput(name + "/MotorMode", mode);
+    Logger.recordOutput(setpointRPSKey, rps);
+    Logger.recordOutput(modeKey, mode);
   }
 
   public void resetPosition(Angle newPosition) {

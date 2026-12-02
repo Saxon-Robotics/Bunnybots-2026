@@ -11,6 +11,7 @@ import org.littletonrobotics.junction.Logger;
 public abstract class Motor<IOType extends MotorIO, InputsType extends MotorIO.MotorIOInputs> {
   protected final String name;
   private final String encoderKey;
+  protected final String modeKey;
   protected final IOType io;
   protected final InputsType inputs;
   protected final EncoderIO encoderIO;
@@ -28,6 +29,7 @@ public abstract class Motor<IOType extends MotorIO, InputsType extends MotorIO.M
       String name, IOType io, InputsType inputs, EncoderIO encoderIO, BooleanSupplier brakeMode) {
     this.name = name;
     this.encoderKey = name + "/Encoder";
+    this.modeKey = name + "/MotorMode";
     this.io = io;
     this.inputs = inputs;
     this.encoderIO = encoderIO;
@@ -47,7 +49,7 @@ public abstract class Motor<IOType extends MotorIO, InputsType extends MotorIO.M
 
     // Use correct brake/coast state
     stop();
-    Logger.recordOutput(name + "/MotorMode", mode);
+    Logger.recordOutput(modeKey, mode);
   }
 
   /**
@@ -78,7 +80,7 @@ public abstract class Motor<IOType extends MotorIO, InputsType extends MotorIO.M
 
     io.setVoltage(volts);
     mode = MotorIO.MotorIOMode.VOLTAGE_CONTROL;
-    Logger.recordOutput(name + "/MotorMode", mode);
+    Logger.recordOutput(modeKey, mode);
   }
 
   public void stop() {
@@ -89,7 +91,7 @@ public abstract class Motor<IOType extends MotorIO, InputsType extends MotorIO.M
       io.coast();
       mode = MotorIO.MotorIOMode.COAST;
     }
-    Logger.recordOutput(name + "/MotorMode", mode);
+    Logger.recordOutput(modeKey, mode);
   }
 
   public Angle getAbsolutePosition(boolean refresh) {
