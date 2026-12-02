@@ -73,7 +73,7 @@ public final class VisionConstants {
           Units.inchesToMeters(45.534), // z, elevator stowed height
           new Rotation3d(
               Units.degreesToRadians(0), // roll
-              Units.degreesToRadians(30), // pitch
+              Units.degreesToRadians(28), // pitch
               Units.degreesToRadians(0))); // yaw
 
   // Basic filtering thresholds

@@ -1,6 +1,5 @@
 package frc.robot.util.io.motors;
 
-import static edu.wpi.first.units.Units.*;
 import static frc.robot.util.PhoenixUtil.tryUntilOk;
 
 import com.ctre.phoenix6.BaseStatusSignal;

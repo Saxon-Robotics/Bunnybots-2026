@@ -48,13 +48,6 @@ public class Arm extends ExtendedSubsystem {
                       Constants.CANConstants.SUPERSTRUCTURE,
                       Constants.CANConstants.ARM,
                       ArmConstants.PIVOT_CONFIG)
-                  // for tuning
-                  .addControlRequest(
-                      (motor, p) ->
-                          motor.getConfigurator().apply(ArmConstants.PIVOT_CONFIG.Slot0.withKP(p)))
-                  .addControlRequest(
-                      (motor, d) ->
-                          motor.getConfigurator().apply(ArmConstants.PIVOT_CONFIG.Slot0.withKD(d)))
                   .build()
               : new PivotIO() {};
           case SIM -> new PivotIOSim(

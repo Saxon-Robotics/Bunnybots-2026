@@ -6,7 +6,7 @@ import frc.robot.subsystems.arm.Arm;
 import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.gripper.Gripper;
 
-public class SuperstructureCommands {
+public class Superstructure {
   private static final double WAIT_TIMEOUT_SEC = 1.0;
 
   public static Command intake(Arm arm, Gripper gripper) {

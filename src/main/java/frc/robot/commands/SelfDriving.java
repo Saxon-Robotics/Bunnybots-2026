@@ -75,7 +75,7 @@ public class SelfDriving {
     Command collectRamp =
         driveAndAlign(RAMP)
             .andThen(
-                SuperstructureCommands.intake(arm, gripper)
+                Superstructure.intake(arm, gripper)
                     .until(gripper::isLoaded)
                     .withTimeout(RAMP_INTAKE_TIMEOUT_SECONDS))
             .deadlineFor(elevator.ramp())
@@ -89,7 +89,7 @@ public class SelfDriving {
             .finallyDo(() -> tracker.setCollectingCake(false))
             .withName("Collect Ramp");
     Command collectGround =
-        SuperstructureCommands.intakeFromGround(elevator, arm, gripper)
+        Superstructure.intakeFromGround(elevator, arm, gripper)
             .until(gripper::isLoaded)
             .withName("Collect Ground");
     Command traderCollectDepot =

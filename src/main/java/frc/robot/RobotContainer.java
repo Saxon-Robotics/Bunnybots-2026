@@ -342,9 +342,9 @@ public class RobotContainer {
 
     /* End effector commands */
     Command groundIntake =
-        SuperstructureCommands.intakeFromGround(elevator, arm, gripper).withName("Ground Intake");
-    Command gripperIntake = SuperstructureCommands.intake(arm, gripper).withName("Gripper Intake");
-    Command gripperEject = SuperstructureCommands.outtake(arm, gripper).withName("Gripper Eject");
+        Superstructure.intakeFromGround(elevator, arm, gripper).withName("Ground Intake");
+    Command gripperIntake = Superstructure.intake(arm, gripper).withName("Gripper Intake");
+    Command gripperEject = Superstructure.outtake(arm, gripper).withName("Gripper Eject");
 
     /* Trader commands */
     Command traderEject = trader.eject().withName("Trader Eject");
@@ -461,15 +461,13 @@ public class RobotContainer {
 
     Command scorePantry =
         pantryAlign.andThen(
-            SuperstructureCommands.outtake(arm, gripper)
-                .withTimeout(GripperConstants.OUTTAKE_TIMEOUT));
+            Superstructure.outtake(arm, gripper).withTimeout(GripperConstants.OUTTAKE_TIMEOUT));
     Command scoreOven =
         Commands.sequence(ovenAlign, trader.eject().until(() -> !trader.isLoaded()));
     Command intakeFromRamp =
-        Commands.sequence(
-            rampAlign, SuperstructureCommands.intake(arm, gripper).until(gripper::isLoaded));
+        Commands.sequence(rampAlign, Superstructure.intake(arm, gripper).until(gripper::isLoaded));
     Command intakeFromGround =
-        SuperstructureCommands.intakeFromGround(elevator, arm, gripper)
+        Superstructure.intakeFromGround(elevator, arm, gripper)
             .until(gripper::isLoaded)
             .withTimeout(GripperConstants.AUTO_INTAKE_TIMEOUT);
     if (Constants.currentMode == Constants.Mode.SIM) {
@@ -531,10 +529,9 @@ public class RobotContainer {
 
       /* End effector commands */
       Command groundIntake =
-          SuperstructureCommands.intakeFromGround(elevator, arm, gripper).withName("Ground Intake");
-      Command gripperIntake =
-          SuperstructureCommands.intake(arm, gripper).withName("Gripper Intake");
-      Command gripperEject = SuperstructureCommands.outtake(arm, gripper).withName("Gripper Eject");
+          Superstructure.intakeFromGround(elevator, arm, gripper).withName("Ground Intake");
+      Command gripperIntake = Superstructure.intake(arm, gripper).withName("Gripper Intake");
+      Command gripperEject = Superstructure.outtake(arm, gripper).withName("Gripper Eject");
       Command deployTongue = arm.tongue().withName("Tongue Deploy");
       Command disableArm = arm.release().withName("Arm Disable");
 

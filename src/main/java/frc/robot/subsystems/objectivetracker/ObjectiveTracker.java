@@ -19,14 +19,7 @@ import frc.robot.subsystems.vision.Vision;
 import frc.robot.util.AutoAlign;
 import frc.robot.util.RobotUtil;
 import frc.robot.util.sim.HarvestHavocPantryLevel;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Queue;
-import java.util.Set;
+import java.util.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.littletonrobotics.junction.Logger;
@@ -72,6 +65,28 @@ public class ObjectiveTracker extends SubsystemBase {
       Drive drive, Vision vision, Elevator elevator, Gripper gripper, Trader trader) {
     instance = new ObjectiveTracker(drive, vision, elevator, gripper, trader);
     return instance;
+  }
+
+  private static Translation2d getPantryCenter() {
+    return RobotUtil.isRedAlliance()
+        ? HarvestHavocPantryLevel.redPantry
+        : HarvestHavocPantryLevel.bluePantry;
+  }
+
+  /** Returns the pantry level a piece at this height is sitting on, or -1 if none. */
+  private static int getPantryLevel(double z) {
+    for (int level = 0; level < HarvestHavocPantryLevel.heights.length; level++) {
+      double levelZ = HarvestHavocPantryLevel.heights[level].getZ() + OBJECT_HEIGHT;
+      if (Math.abs(z - levelZ) < PANTRY_LEVEL_TOLERANCE) return level;
+    }
+    return -1;
+  }
+
+  private static double pickCloser(
+      double bestX, double x, double robotX, double pantryMinX, double pantryMaxX) {
+    if (x < pantryMinX || x > pantryMaxX) return bestX;
+    if (Double.isNaN(bestX) || Math.abs(x - robotX) < Math.abs(bestX - robotX)) return x;
+    return bestX;
   }
 
   // tracked subsystems
@@ -155,6 +170,9 @@ public class ObjectiveTracker extends SubsystemBase {
 
     updateTraderPieces();
 
+    // full pantry logging can be commented out to preserve memory
+    // and added back to view through log replay
+    Logger.recordOutput("ObjectiveTracker/Pantry", getPantryPiecePoses());
     Logger.recordOutput("ObjectiveTracker/TraderPieces", traderPieces.toArray(new GamePiece[0]));
     Logger.recordOutput("ObjectiveTracker/OvenCarrots", ovenCarrots);
     Logger.recordOutput("ObjectiveTracker/OvenCakes", ovenCakes);
@@ -305,13 +323,6 @@ public class ObjectiveTracker extends SubsystemBase {
     return new Pose2d(bestX, pantryPose.getY(), pantryPose.getRotation());
   }
 
-  private static double pickCloser(
-      double bestX, double x, double robotX, double pantryMinX, double pantryMaxX) {
-    if (x < pantryMinX || x > pantryMaxX) return bestX;
-    if (Double.isNaN(bestX) || Math.abs(x - robotX) < Math.abs(bestX - robotX)) return x;
-    return bestX;
-  }
-
   private void addPantryPiece(int level, double x) {
     double pantryCenterX = getPantryCenter().getX();
     List<Double> pieces = pantry.get(level);
@@ -320,7 +331,7 @@ public class ObjectiveTracker extends SubsystemBase {
             x,
             pantryCenterX - HarvestHavocPantryLevel.PANTRY_HALF_WIDTH,
             pantryCenterX + HarvestHavocPantryLevel.PANTRY_HALF_WIDTH));
-    Collections.sort(pieces);
+    pieces.sort(null);
     updateFreeSlots();
   }
 
@@ -345,12 +356,6 @@ public class ObjectiveTracker extends SubsystemBase {
       }
       freeSlots[level] = Math.max(0, Math.min(slots, PANTRY_LEVEL_CAPACITY - sorted.size()));
     }
-  }
-
-  private static Translation2d getPantryCenter() {
-    return RobotUtil.isRedAlliance()
-        ? HarvestHavocPantryLevel.redPantry
-        : HarvestHavocPantryLevel.bluePantry;
   }
 
   /** Adds game pieces that vision sees in our pantry so other people scoring works */
@@ -390,15 +395,6 @@ public class ObjectiveTracker extends SubsystemBase {
     }
   }
 
-  /** Returns the pantry level a piece at this height is sitting on, or -1 if none. */
-  private static int getPantryLevel(double z) {
-    for (int level = 0; level < HarvestHavocPantryLevel.heights.length; level++) {
-      double levelZ = HarvestHavocPantryLevel.heights[level].getZ() + OBJECT_HEIGHT;
-      if (Math.abs(z - levelZ) < PANTRY_LEVEL_TOLERANCE) return level;
-    }
-    return -1;
-  }
-
   private boolean isTrackedInPantry(int level, double x) {
     for (double trackedX : pantry.get(level)) {
       if (Math.abs(trackedX - x) < EXTENDED_CARROT_SIZE / 2) return true;
@@ -413,6 +409,18 @@ public class ObjectiveTracker extends SubsystemBase {
       }
     }
     return null;
+  }
+
+  private Pose3d[] getPantryPiecePoses() {
+    double y = getPantryCenter().getY();
+    List<Pose3d> pantryPoses = new LinkedList<>();
+    for (int i = 0; i < pantry.size(); i++) {
+      double z = HarvestHavocPantryLevel.heights[i].getZ();
+      for (Double x : pantry.get(i)) {
+        pantryPoses.add(new Pose3d(x, y, z, Rotation3d.kZero));
+      }
+    }
+    return pantryPoses.toArray(new Pose3d[0]);
   }
 
   private static class PantryCandidate {

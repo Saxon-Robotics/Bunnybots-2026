@@ -10,7 +10,6 @@ import edu.wpi.first.wpilibj.PowerDistribution;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.objectivetracker.ObjectiveTracker;
-import frc.robot.util.CANivoreReader;
 import frc.robot.util.Elastic;
 import frc.robot.util.LoggedTracer;
 import frc.robot.util.PhoenixUtil;
@@ -30,8 +29,10 @@ public class Robot extends LoggedRobot {
 
   private final RobotContainer m_robotContainer;
 
-  private final CANivoreReader drivebaseReader = new CANivoreReader("Drivebase");
-  private final CANivoreReader superstructureReader = new CANivoreReader("Superstructure");
+  //  private final CANivoreReader drivebaseReader = new CANivoreReader("Drivebase");
+  //  private final CANivoreReader superstructureReader = new CANivoreReader("Superstructure");
+
+  private final Runtime runtime = Runtime.getRuntime();
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -108,10 +109,15 @@ public class Robot extends LoggedRobot {
     CommandScheduler.getInstance().run();
 
     // Log CANivore status
-    if (Constants.currentMode == Constants.Mode.REAL) {
-      drivebaseReader.logStatus();
-      superstructureReader.logStatus();
-    }
+    //    if (Constants.currentMode == Constants.Mode.REAL) {
+    //      drivebaseReader.logStatus();
+    //      superstructureReader.logStatus();
+    //    }
+
+    // Log memory usage
+    Logger.recordOutput(
+        "System/AvailableMemoryMB",
+        (runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())) / 1048576.0);
   }
 
   /** This function is called once each time the robot enters Disabled mode. */

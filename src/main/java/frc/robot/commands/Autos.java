@@ -21,9 +21,7 @@ public class Autos {
               case 2 -> elevator.l3();
               default -> Commands.none();
             })
-        .andThen(
-            SuperstructureCommands.outtake(arm, gripper)
-                .withTimeout(GripperConstants.OUTTAKE_TIMEOUT))
+        .andThen(Superstructure.outtake(arm, gripper).withTimeout(GripperConstants.OUTTAKE_TIMEOUT))
         .andThen(elevator.stow());
   }
 }
