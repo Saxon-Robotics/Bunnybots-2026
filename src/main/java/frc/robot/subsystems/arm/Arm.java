@@ -154,6 +154,10 @@ public class Arm extends ExtendedSubsystem {
     return startEnd(() -> runSetpoint(Setpoint.TONGUE), this::stow);
   }
 
+  public Command deepTongue() {
+    return startEnd(() -> runSetpoint(Setpoint.GROUND), this::stow);
+  }
+
   public Command release() {
     return startEnd(
             () -> {

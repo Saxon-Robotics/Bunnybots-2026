@@ -41,7 +41,7 @@ public final class ElevatorConstants {
     STOWED(-1, Meters.of(0)),
     RAMP(0, Inches.of(4)),
     L1(1, Inches.of(21)),
-    L2(2, Inches.of(33)),
+    L2(2, Inches.of(35.5)),
     L3(3, Inches.of(48));
 
     public final int scoringIndex;

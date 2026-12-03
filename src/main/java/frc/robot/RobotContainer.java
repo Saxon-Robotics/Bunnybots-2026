@@ -533,6 +533,7 @@ public class RobotContainer {
       Command gripperIntake = Superstructure.intake(arm, gripper).withName("Gripper Intake");
       Command gripperEject = Superstructure.outtake(arm, gripper).withName("Gripper Eject");
       Command deployTongue = arm.tongue().withName("Tongue Deploy");
+      Command deepTongue = arm.deepTongue().withName("Deep Tongue Deploy");
       Command disableArm = arm.release().withName("Arm Disable");
 
       /* Trader commands */
@@ -590,7 +591,14 @@ public class RobotContainer {
           .yellow()
           .and(guitarHeroControls)
           .and(downStrumBar)
+          .and(guitarHeroController.whammyBar().negate())
           .whileTrue(deployTongue);
+      guitarHeroController
+          .yellow()
+          .and(guitarHeroControls)
+          .and(downStrumBar)
+          .and(guitarHeroController.whammyBar())
+          .whileTrue(deepTongue);
       guitarHeroController
           .blue()
           .and(guitarHeroControls)
