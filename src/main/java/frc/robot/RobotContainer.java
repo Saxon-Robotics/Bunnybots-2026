@@ -345,6 +345,8 @@ public class RobotContainer {
         Superstructure.intakeFromGround(elevator, arm, gripper).withName("Ground Intake");
     Command gripperIntake = Superstructure.intake(arm, gripper).withName("Gripper Intake");
     Command gripperEject = Superstructure.outtake(arm, gripper).withName("Gripper Eject");
+    Command deployTongue = arm.tongue().withName("Tongue Deploy");
+    Command deepTongue = arm.deepTongue().withName("Deep Tongue Deploy");
 
     /* Trader commands */
     Command traderEject = trader.eject().withName("Trader Eject");
@@ -378,16 +380,18 @@ public class RobotContainer {
             () -> RobotUtil.requestOperatorRumble(elevatorRumble),
             () -> RobotUtil.stopOperatorRumble(elevatorRumble));
     // controller vibrates when elevator buttons are pressed
-    operatorController.povDown().whileTrue(groundIntake).whileTrue(rumbleCommand);
-    operatorController.leftBumper().onTrue(rampElevator).whileTrue(rumbleCommand);
+    operatorController.rightBumper().whileTrue(groundIntake).whileTrue(rumbleCommand);
+    operatorController.povDown().onTrue(rampElevator).whileTrue(rumbleCommand);
     operatorController.povLeft().onTrue(l1Elevator).whileTrue(rumbleCommand);
     operatorController.povRight().onTrue(l2Elevator).whileTrue(rumbleCommand);
     operatorController.povUp().onTrue(l3Elevator).whileTrue(rumbleCommand);
-    operatorController.rightBumper().onTrue(elevatorHoming).whileTrue(rumbleCommand);
-    operatorController.leftTrigger(0.85).whileTrue(disableElevator);
+    operatorController.leftBumper().onTrue(elevatorHoming).whileTrue(rumbleCommand);
+    operatorController.start().whileTrue(disableElevator); // menu
 
     operatorController.b().whileTrue(gripperIntake);
     operatorController.y().whileTrue(gripperEject);
+    operatorController.leftTrigger().whileTrue(deployTongue);
+    operatorController.rightTrigger().whileTrue(deepTongue);
 
     operatorController.a().whileTrue(traderEject);
     operatorController.x().whileTrue(traderReverse);
@@ -518,8 +522,14 @@ public class RobotContainer {
 
       // configure triggers only once
       /* Elevator commands */
-      Command manualElevatorUp = elevator.manualControl(() -> 0.8).withName("Manual Elevator");
-      Command manualElevatorDown = elevator.manualControl(() -> -0.7).withName("Manual Elevator");
+      Command manualElevatorUp =
+          elevator
+              .manualControl(() -> ElevatorConstants.MANUAL_SPEED_MAGNITUDE_UP)
+              .withName("Manual Elevator");
+      Command manualElevatorDown =
+          elevator
+              .manualControl(() -> ElevatorConstants.MANUAL_SPEED_MAGNITUDE_DOWN)
+              .withName("Manual Elevator");
       Command elevatorHoming = elevator.homingSequence().withName("Elevator Homing");
       Command rampElevator = elevator.ramp().withName("Ramp Elevator");
       Command l1Elevator = elevator.l1().withName("L1 Elevator");

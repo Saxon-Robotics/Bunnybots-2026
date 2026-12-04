@@ -62,7 +62,7 @@ public final class ArmConstants {
                   .withRotorToSensorRatio(GEAR_RATIO))
           .withSlot0(
               new Slot0Configs()
-                  .withKP(40)
+                  .withKP(30)
                   .withKI(0)
                   .withKD(0.0)
                   .withKS(0.06)
