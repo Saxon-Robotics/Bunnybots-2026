@@ -51,7 +51,6 @@ import java.util.function.DoubleSupplier;
 import java.util.function.UnaryOperator;
 import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.drivesims.SwerveDriveSimulation;
-import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 import org.littletonrobotics.junction.networktables.LoggedNetworkBoolean;
 
@@ -233,6 +232,10 @@ public class RobotContainer {
     autoChooser =
         new LoggedDashboardChooser<>("Auto Chooser", BetterAutoChooser.buildAutoChooser());
     autoChooser.addOption("Full Self Driving", selfDriving.routine());
+    autoChooser.addOption(
+        "System Check (Full)", Autos.fullSystemCheck(drive, elevator, arm, gripper, trader));
+    autoChooser.addOption(
+        "System Check (Superstructure)", Autos.superstructureCheck(elevator, arm, gripper, trader));
 
     // Set up SysId routines when not in competition
     if (!DriverStation.isFMSAttached()) {
@@ -260,9 +263,6 @@ public class RobotContainer {
     //        });
 
     DriverStation.silenceJoystickConnectionWarning(true);
-
-    Logger.recordOutput("Field/BlueOven", Constants.FieldConstants.BLUE_OVEN);
-    Logger.recordOutput("Field/RedOven", Constants.FieldConstants.RED_OVEN);
 
     SmartDashboard.putData(CommandScheduler.getInstance());
   }
