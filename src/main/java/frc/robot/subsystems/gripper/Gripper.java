@@ -56,7 +56,7 @@ public class Gripper extends SubsystemBase {
               1);
           case REPLAY -> new RollerIO() {};
         };
-    roller = new Roller("Gripper", io, () -> true);+
+    roller = new Roller("Gripper", io, () -> true);
   }
 
   @Override
@@ -125,7 +125,7 @@ public class Gripper extends SubsystemBase {
     }
 
     return pieceDebouncer.calculate(
-      wasAboveThreshold
+        wasAboveThreshold
             && speed < GripperConstants.VELOCITY_THRESHOLD
             && Math.abs(roller.getStatorCurrentAmps()) > GripperConstants.STATOR_THRESHOLD);
   }
