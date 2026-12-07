@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "project_id": "workspace-6ab3e69b-8aea-4748-8521-0a02f5c1b34c",
+  "display_name": "autos",
+  "editor_config": {
+    "gui": {
+      "robot": {
+        "length_meters": 0.8,
+        "width_meters": 0.8,
+        "drive_type": "swerve"
+      },
+      "protrusions": {
+        "enabled": false,
+        "distance_meters": 0,
+        "side": "none",
+        "default_state": "",
+        "show_on_event_keys": [],
+        "hide_on_event_keys": []
+      }
+    },
+    "kinematic_constraints": {
+      "default_auto_velocity_velocity_safety_factor": 1,
+      "default_auto_velocity_acceleration_safety_factor": 1,
+      "default_auto_velocity_merge_tolerance_meters_per_sec": 0.3
+    }
+  },
+  "paths": [
+    {
+      "path_id": "path-bc48d9ad-5fe9-48b8-99bc-075607f178b5",
+      "display_name": "CarrotToPantry",
+      "file_name": "CarrotToPantry.json"
+    },
+    {
+      "path_id": "path-1b91b063-eb36-445e-aef5-8391bcb5619b",
+      "display_name": "OvenToRamp",
+      "file_name": "OvenToRamp.json"
+    },
+    {
+      "path_id": "path-90db53db-f908-4e9f-8c3f-21e3de8522fd",
+      "display_name": "PantryToOven",
+      "file_name": "PantryToOven.json"
+    },
+    {
+      "path_id": "path-ea3f5e38-178d-4f8a-b870-6444b66b16d3",
+      "display_name": "PantryToWait",
+      "file_name": "PantryToWait.json"
+    },
+    {
+      "path_id": "path-a4cabd42-79e6-45ee-a221-14343be3f4fe",
+      "display_name": "s_OvenToCarrot",
+      "file_name": "s_OvenToCarrot.json"
+    },
+    {
+      "path_id": "path-bc114cca-3bb8-4581-96bb-61e42f5a2578",
+      "display_name": "s_OvenToWait",
+      "file_name": "s_OvenToWait.json"
+    },
+    {
+      "path_id": "path-f02beaa5-7a7c-44d8-b8f7-e140ff09c44f",
+      "display_name": "s_PantryToCarrot",
+      "file_name": "s_PantryToCarrot.json"
+    }
+  ],
+  "path_groups": [],
+  "linked_targets": []
+}
