@@ -36,7 +36,8 @@ public class Gripper extends SubsystemBase {
   private boolean isLoaded;
 
   private boolean idleHold;
-  private boolean spunUp;
+  private boolean wasAboveThreshold;
+  private final Debouncer pieceDebouncer = new Debouncer(0.06, Debouncer.DebounceType.kRising);
 
   public Gripper() {
     RollerIO io =
@@ -55,7 +56,7 @@ public class Gripper extends SubsystemBase {
               1);
           case REPLAY -> new RollerIO() {};
         };
-    roller = new Roller("Gripper", io, () -> true);
+    roller = new Roller("Gripper", io, () -> true);+
   }
 
   @Override
@@ -70,7 +71,7 @@ public class Gripper extends SubsystemBase {
   public Command intake() {
     return startRun(
             () -> {
-              spunUp = false;
+              wasAboveThreshold = false;
               roller.runVelocity(-GripperConstants.RPS);
             },
             () -> {
@@ -87,6 +88,7 @@ public class Gripper extends SubsystemBase {
         () -> {
           roller.stop();
           isLoaded = false;
+          wasAboveThreshold = false;
         });
   }
 
@@ -114,11 +116,18 @@ public class Gripper extends SubsystemBase {
     if (Constants.currentMode == Constants.Mode.SIM) {
       return SimulationManager.getInstance().isGripperLoaded();
     }
+
     double speed = Math.abs(roller.getVelocityRPS());
-    if (speed > GripperConstants.SPUN_UP_RPS) spunUp = true;
-    return spunUp
-        && speed < GripperConstants.VELOCITY_THRESHOLD
-        && Math.abs(roller.getStatorCurrentAmps()) > GripperConstants.STATOR_THRESHOLD;
+
+    if (speed >= GripperConstants.VELOCITY_THRESHOLD) {
+      wasAboveThreshold = true;
+      return false;
+    }
+
+    return pieceDebouncer.calculate(
+      wasAboveThreshold
+            && speed < GripperConstants.VELOCITY_THRESHOLD
+            && Math.abs(roller.getStatorCurrentAmps()) > GripperConstants.STATOR_THRESHOLD);
   }
 
   public double getVelocityRPS() {
