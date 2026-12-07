@@ -34,15 +34,15 @@ public class ObjectiveTracker extends SubsystemBase {
   // how far past the pantry's ends and off the scoring line a gripper release still counts
   private static final double PANTRY_SCORE_X_MARGIN = 0.3;
   private static final double PANTRY_SCORE_Y_TOLERANCE = 0.75;
-  private static final double EXTENDED_CARROT_SIZE = CARROT_SIZE + 0.1;
+  private static final double EXTENDED_CARROT_SIZE = CARROT_SIZE + 0.025;
 
   private static final double PANTRY_LEVEL_TOLERANCE = 0.15;
-  private static final double PANTRY_DEPTH_TOLERANCE = 0.3;
+  private static final double PANTRY_DEPTH_TOLERANCE = 0.5;
   private static final double MAX_OBJ_DISTANCE = 7.5;
 
-  private static final double OBJECT_HEIGHT = 3.0; // placeholder
+  private static final double OBJECT_HEIGHT = 0.152 / 2; // placeholder
 
-  private static final int PANTRY_CONFIRMATIONS = 3;
+  private static final int PANTRY_CONFIRMATIONS = 10;
 
   public static final int PANTRY_LEVEL_CAPACITY = 5;
 
@@ -281,6 +281,16 @@ public class ObjectiveTracker extends SubsystemBase {
     if (isCakeReady()) cakesCollected++;
   }
 
+  /** rly basic rn just highest first but yeah */
+  public Pose2d findPantryAlignPose(Pose2d robotPose) {
+    Pose2d autoAlignPose = null;
+    for (int i = 2; i >= 0; i--) {
+      autoAlignPose = getPantryPose(i, robotPose);
+      if (autoAlignPose != null) return autoAlignPose;
+    }
+    return AutoAlign.Target.PANTRY.getPose(RobotUtil.isRedAlliance());
+  }
+
   /** Returns the open slot on a pantry level closest to the robot, or null if the level is full. */
   public Pose2d getPantryPose(int level, Pose2d robotPose) {
     double robotX = robotPose.getX();
@@ -317,9 +327,8 @@ public class ObjectiveTracker extends SubsystemBase {
       }
     }
 
-    if (Double.isNaN(bestX)) return null;
-
     Pose2d pantryPose = AutoAlign.Target.PANTRY.getPose(RobotUtil.isRedAlliance());
+    if (Double.isNaN(bestX)) return null;
     return new Pose2d(bestX, pantryPose.getY(), pantryPose.getRotation());
   }
 

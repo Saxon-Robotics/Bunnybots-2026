@@ -37,10 +37,10 @@ public class DriveCommands {
   private static final double DEADBAND = 0.1;
   //  private static final double MAX_JOYSTICK_ACCELERATION = 1.0;
   private static final double ANGLE_KP = 3.0;
-  private static final double ANGLE_KD = 0.4;
+  private static final double ANGLE_KD = 0.0;
   private static final double ANGLE_MAX_VELOCITY = 8.0;
   private static final double ANGLE_MAX_ACCELERATION = 20.0;
-  private static final double LINEAR_KP = 1.0;
+  private static final double LINEAR_KP = 0.5;
   private static final double LINEAR_KD = 0;
   private static final double LINEAR_MAX_VELOCITY = 3.0;
   private static final double LINEAR_MAX_ACCELERATION = 3.0;

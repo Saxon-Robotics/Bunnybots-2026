@@ -19,7 +19,7 @@ public class AutoAlign {
     PANTRY(
         FieldConstants.BLUE_PANTRY,
         FieldConstants.RED_PANTRY,
-        new Translation2d(-ROBOT_OFFSET.getY() - 0.1, 0)),
+        new Translation2d(-ROBOT_OFFSET.getY() - 0.15, 0)),
     OVEN(
         FieldConstants.BLUE_OVEN,
         FieldConstants.RED_OVEN,

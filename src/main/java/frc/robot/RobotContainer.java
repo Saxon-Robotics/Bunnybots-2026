@@ -297,7 +297,11 @@ public class RobotContainer {
         DriveCommands.alignToTarget(drive, AutoAlign::getLastAPTarget).withName("Auto Align");
     // Auto align to pantry (locked angle and y)
     Command pantryAlign =
-        Commands.runOnce(() -> AutoAlign.setTarget(AutoAlign.Target.PANTRY, drive.getPose()))
+        Commands.runOnce(
+                () ->
+                    AutoAlign.setTargetPose(
+                        AutoAlign.Target.PANTRY,
+                        ObjectiveTracker.getInstance().findPantryAlignPose(drive.getPose())))
             .andThen(DriveCommands.alignToTarget(drive, AutoAlign::getLastAPTarget))
             .andThen(
                 DriveCommands.singleAxisJoystickDrive(
