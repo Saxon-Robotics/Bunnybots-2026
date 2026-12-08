@@ -27,6 +27,19 @@
     {
       "type": "waypoint",
       "translation_target": {
+        "x_meters": 4.97941,
+        "y_meters": 5.22263,
+        "intermediate_handoff_radius_meters": 0.321,
+        "handoff_radius_source": "auto"
+      },
+      "rotation_target": {
+        "rotation_radians": 0.00868,
+        "profiled_rotation": true
+      }
+    },
+    {
+      "type": "waypoint",
+      "translation_target": {
         "x_meters": 5.52195,
         "y_meters": 5.18157,
         "intermediate_handoff_radius_meters": 0.45
@@ -48,7 +61,7 @@
       {
         "value": 3.48,
         "start_ordinal": 1,
-        "end_ordinal": 2
+        "end_ordinal": 3
       }
     ]
   }

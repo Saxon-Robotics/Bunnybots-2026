@@ -19,6 +19,13 @@
       "intermediate_handoff_radius_meters": 0.45
     },
     {
+      "type": "translation",
+      "x_meters": 5.13907,
+      "y_meters": 5.12284,
+      "intermediate_handoff_radius_meters": 0.605,
+      "handoff_radius_source": "auto"
+    },
+    {
       "type": "waypoint",
       "translation_target": {
         "x_meters": 5.54769,
@@ -42,7 +49,7 @@
       {
         "value": 4.05,
         "start_ordinal": 1,
-        "end_ordinal": 2
+        "end_ordinal": 3
       }
     ]
   }

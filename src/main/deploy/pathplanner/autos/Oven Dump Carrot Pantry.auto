@@ -23,9 +23,22 @@
           }
         },
         {
-          "type": "named",
+          "type": "parallel",
           "data": {
-            "name": "IntakeGround"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "OvenToCarrot"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "IntakeGround"
+                }
+              }
+            ]
           }
         },
         {
