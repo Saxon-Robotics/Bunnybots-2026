@@ -3,6 +3,7 @@ package frc.robot.subsystems.vision;
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Filesystem;
 import java.io.IOException;
@@ -75,6 +76,15 @@ public final class VisionConstants {
               Units.degreesToRadians(0), // roll
               Units.degreesToRadians(28), // pitch
               Units.degreesToRadians(0))); // yaw
+  public static final double OD_CAMERA_0_HFOV_RAD = Units.degreesToRadians(70.0);
+  public static final double OD_CAMERA_0_VFOV_RAD =
+      2 * Math.atan(Math.tan(OD_CAMERA_0_HFOV_RAD / 2) * 800.0 / 1280.0);
+
+  public static Transform3d odCamera0Offset(double liftMeters) {
+    return new Transform3d(
+        OD_CAMERA_0_BASE_OFFSET.getTranslation().plus(new Translation3d(0, 0, liftMeters)),
+        OD_CAMERA_0_BASE_OFFSET.getRotation());
+  }
 
   // Basic filtering thresholds
   public static final double MAX_AMBIGUITY = 0.175;

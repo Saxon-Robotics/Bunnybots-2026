@@ -10,8 +10,6 @@ import com.pathplanner.lib.auto.NamedCommands;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.*;
@@ -122,14 +120,10 @@ public class RobotContainer {
                   new ObjectIOPhotonVision(
                       VisionConstants.OD_CAMERA_0_NAME,
                       () ->
-                          VisionConstants.OD_CAMERA_0_BASE_OFFSET.plus(
-                              new Transform3d(
-                                  0,
-                                  0,
-                                  // manually calculate stage 1 height so we don't have to divide
-                                  // given carriage height by two every cycle
-                                  elevator.getPositionRad() * ElevatorConstants.DRUM_RADIUS,
-                                  Rotation3d.kZero)))
+                          VisionConstants.odCamera0Offset(
+                              // manually calculate stage 1 height so we don't have to divide
+                              // given carriage height by two every cycle
+                              elevator.getPositionRad() * ElevatorConstants.DRUM_RADIUS))
                 });
         sim = null;
       }
