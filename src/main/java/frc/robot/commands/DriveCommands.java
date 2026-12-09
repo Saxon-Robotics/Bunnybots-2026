@@ -34,7 +34,7 @@ import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 public class DriveCommands {
-  private static final double DEADBAND = 0.1;
+  private static final double DEADBAND = 0.05;
   //  private static final double MAX_JOYSTICK_ACCELERATION = 1.0;
   private static final double ANGLE_KP = 3.0;
   private static final double ANGLE_KD = 0.0;
