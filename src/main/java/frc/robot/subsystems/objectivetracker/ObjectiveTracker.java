@@ -12,10 +12,12 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.elevator.Elevator;
+import frc.robot.subsystems.elevator.ElevatorConstants;
 import frc.robot.subsystems.gripper.Gripper;
 import frc.robot.subsystems.trader.Trader;
 import frc.robot.subsystems.vision.ObjectIO;
 import frc.robot.subsystems.vision.Vision;
+import frc.robot.subsystems.vision.VisionConstants;
 import frc.robot.util.AutoAlign;
 import frc.robot.util.RobotUtil;
 import frc.robot.util.sim.HarvestHavocPantryLevel;
@@ -52,6 +54,14 @@ public class ObjectiveTracker extends SubsystemBase {
 
   private static final double PANTRY_CANDIDATE_TIMEOUT = 1.0;
 
+  private static final double PANTRY_MATCH_DISTANCE = CARROT_SIZE * 0.8;
+  private static final double PANTRY_SAME_PIECE_DISTANCE = CARROT_SIZE / 2;
+  private static final double PANTRY_X_BLEND = 0.2;
+  private static final double PANTRY_STALE_IN_VIEW_SEC = 0.5;
+  private static final double CAMERA_FOV_MARGIN_RAD = Math.toRadians(5.0);
+  private static final double CAMERA_MIN_VIEW_DISTANCE = 0.3;
+  private static final double CAMERA_MAX_VIEW_DISTANCE = 3.0;
+
   private static ObjectiveTracker instance;
 
   public static ObjectiveTracker getInstance() {
@@ -73,11 +83,14 @@ public class ObjectiveTracker extends SubsystemBase {
         : HarvestHavocPantryLevel.bluePantry;
   }
 
+  private static double getPieceZ(int level) {
+    return HarvestHavocPantryLevel.heights[level].getZ() + OBJECT_HEIGHT;
+  }
+
   /** Returns the pantry level a piece at this height is sitting on, or -1 if none. */
   private static int getPantryLevel(double z) {
     for (int level = 0; level < HarvestHavocPantryLevel.heights.length; level++) {
-      double levelZ = HarvestHavocPantryLevel.heights[level].getZ() + OBJECT_HEIGHT;
-      if (Math.abs(z - levelZ) < PANTRY_LEVEL_TOLERANCE) return level;
+      if (Math.abs(z - getPieceZ(level)) < PANTRY_LEVEL_TOLERANCE) return level;
     }
     return -1;
   }
@@ -99,12 +112,14 @@ public class ObjectiveTracker extends SubsystemBase {
   @Getter private GamePiece gripperHeld;
 
   // x positions of each game piece in pantry
-  @Getter private final List<List<Double>> pantry = new ArrayList<>(3);
+  private final List<List<PantryPiece>> pantry = new ArrayList<>(3);
 
   // pieces vision has seen in the pantry but not confirmed yet
   private final List<PantryCandidate> pantryCandidates = new ArrayList<>();
 
   private final int[] pantryCakes = new int[3];
+
+  private double lastVisionUpdate = Double.NaN;
 
   @Getter private int ovenCarrots;
   @Getter private int cakesCollected;
@@ -150,8 +165,10 @@ public class ObjectiveTracker extends SubsystemBase {
                 () -> {
                   int scoringIndex = heldScoringIndex;
                   if (scoringIndex > 0 && isNearPantry()) {
-                    addPantryPiece(scoringIndex - 1, drive.getPose().getX());
-                    if (gripperHeld == GamePiece.CARROT_CAKE) pantryCakes[scoringIndex - 1]++;
+                    scorePantryPiece(
+                        scoringIndex - 1,
+                        drive.getPose().getX(),
+                        gripperHeld == GamePiece.CARROT_CAKE);
                   }
                   gripperHeld = null;
                   heldScoringIndex = 0;
@@ -172,7 +189,8 @@ public class ObjectiveTracker extends SubsystemBase {
 
     // full pantry logging can be commented out to preserve memory
     // and added back to view through log replay
-    Logger.recordOutput("ObjectiveTracker/Pantry", getPantryPiecePoses());
+    Logger.recordOutput("ObjectiveTracker/Pantry", getPantryPiecePoses(false));
+    Logger.recordOutput("ObjectiveTracker/PantryStale", getPantryPiecePoses(true));
     Logger.recordOutput("ObjectiveTracker/TraderPieces", traderPieces.toArray(new GamePiece[0]));
     Logger.recordOutput("ObjectiveTracker/OvenCarrots", ovenCarrots);
     Logger.recordOutput("ObjectiveTracker/OvenCakes", ovenCakes);
@@ -185,9 +203,10 @@ public class ObjectiveTracker extends SubsystemBase {
   }
 
   public void reset() {
-    for (List<Double> level : pantry) level.clear();
+    for (List<PantryPiece> level : pantry) level.clear();
     pantryCandidates.clear();
     Arrays.fill(pantryCakes, 0);
+    lastVisionUpdate = Double.NaN;
     ovenCarrots = 0;
     cakesCollected = 0;
     ovenCakes = 0;
@@ -298,7 +317,7 @@ public class ObjectiveTracker extends SubsystemBase {
     double pantryMinX = pantryCenterX - HarvestHavocPantryLevel.PANTRY_HALF_WIDTH;
     double pantryMaxX = pantryCenterX + HarvestHavocPantryLevel.PANTRY_HALF_WIDTH;
 
-    List<Double> sorted = pantry.get(level);
+    List<PantryPiece> sorted = pantry.get(level);
 
     double bestX = Double.NaN;
     if (sorted.isEmpty()) {
@@ -307,19 +326,19 @@ public class ObjectiveTracker extends SubsystemBase {
               bestX, pantryMinX + EXTENDED_CARROT_SIZE - 0.05, robotX, pantryMinX, pantryMaxX);
     } else {
       bestX =
-          pickCloser(bestX, sorted.get(0) - EXTENDED_CARROT_SIZE, robotX, pantryMinX, pantryMaxX);
+          pickCloser(bestX, sorted.get(0).x - EXTENDED_CARROT_SIZE, robotX, pantryMinX, pantryMaxX);
       bestX =
           pickCloser(
               bestX,
-              sorted.get(sorted.size() - 1) + EXTENDED_CARROT_SIZE,
+              sorted.get(sorted.size() - 1).x + EXTENDED_CARROT_SIZE,
               robotX,
               pantryMinX,
               pantryMaxX);
     }
 
     for (int i = 0; i < sorted.size() - 1; i++) {
-      double left = sorted.get(i);
-      double right = sorted.get(i + 1);
+      double left = sorted.get(i).x;
+      double right = sorted.get(i + 1).x;
 
       if (right - left >= 2 * EXTENDED_CARROT_SIZE) {
         bestX = pickCloser(bestX, left + EXTENDED_CARROT_SIZE, robotX, pantryMinX, pantryMaxX);
@@ -332,15 +351,32 @@ public class ObjectiveTracker extends SubsystemBase {
     return new Pose2d(bestX, pantryPose.getY(), pantryPose.getRotation());
   }
 
-  private void addPantryPiece(int level, double x) {
+  private static double clampToPantry(double x) {
     double pantryCenterX = getPantryCenter().getX();
-    List<Double> pieces = pantry.get(level);
-    pieces.add(
-        MathUtil.clamp(
-            x,
-            pantryCenterX - HarvestHavocPantryLevel.PANTRY_HALF_WIDTH,
-            pantryCenterX + HarvestHavocPantryLevel.PANTRY_HALF_WIDTH));
-    pieces.sort(null);
+    return MathUtil.clamp(
+        x,
+        pantryCenterX - HarvestHavocPantryLevel.PANTRY_HALF_WIDTH,
+        pantryCenterX + HarvestHavocPantryLevel.PANTRY_HALF_WIDTH);
+  }
+
+  private void scorePantryPiece(int level, double x, boolean isCake) {
+    double now = Timer.getTimestamp();
+    double clampedX = clampToPantry(x);
+    pantry.get(level).removeIf(piece -> Math.abs(piece.x - clampedX) < PANTRY_SAME_PIECE_DISTANCE);
+    pantry.get(level).add(new PantryPiece(clampedX, isCake, now));
+    onPantryChanged();
+  }
+
+  private void onPantryChanged() {
+    for (int level = 0; level < pantry.size(); level++) {
+      List<PantryPiece> pieces = pantry.get(level);
+      pieces.sort(Comparator.comparingDouble(piece -> piece.x));
+      int cakes = 0;
+      for (PantryPiece piece : pieces) {
+        if (piece.isCake) cakes++;
+      }
+      pantryCakes[level] = cakes;
+    }
     updateFreeSlots();
   }
 
@@ -350,17 +386,18 @@ public class ObjectiveTracker extends SubsystemBase {
     double pantryMinX = pantryCenterX - HarvestHavocPantryLevel.PANTRY_HALF_WIDTH;
     double pantryMaxX = pantryCenterX + HarvestHavocPantryLevel.PANTRY_HALF_WIDTH;
     for (int level = 0; level < 3; level++) {
-      List<Double> sorted = pantry.get(level);
+      List<PantryPiece> sorted = pantry.get(level);
       int slots;
       if (sorted.isEmpty()) {
         double first = pantryMinX + EXTENDED_CARROT_SIZE - 0.05;
         slots = first > pantryMaxX ? 0 : (int) ((pantryMaxX - first) / EXTENDED_CARROT_SIZE) + 1;
       } else {
-        slots = (int) ((sorted.get(0) - pantryMinX) / EXTENDED_CARROT_SIZE);
-        slots += (int) ((pantryMaxX - sorted.get(sorted.size() - 1)) / EXTENDED_CARROT_SIZE);
+        slots = (int) ((sorted.get(0).x - pantryMinX) / EXTENDED_CARROT_SIZE);
+        slots += (int) ((pantryMaxX - sorted.get(sorted.size() - 1).x) / EXTENDED_CARROT_SIZE);
         for (int i = 0; i < sorted.size() - 1; i++) {
           slots +=
-              Math.max(0, (int) ((sorted.get(i + 1) - sorted.get(i)) / EXTENDED_CARROT_SIZE) - 1);
+              Math.max(
+                  0, (int) ((sorted.get(i + 1).x - sorted.get(i).x) / EXTENDED_CARROT_SIZE) - 1);
         }
       }
       freeSlots[level] = Math.max(0, Math.min(slots, PANTRY_LEVEL_CAPACITY - sorted.size()));
@@ -370,11 +407,14 @@ public class ObjectiveTracker extends SubsystemBase {
   /** Adds game pieces that vision sees in our pantry so other people scoring works */
   private void updatePantryFromVision() {
     double now = Timer.getTimestamp();
+    double dt = Double.isNaN(lastVisionUpdate) ? 0.0 : now - lastVisionUpdate;
+    lastVisionUpdate = now;
     pantryCandidates.removeIf(candidate -> now - candidate.lastSeen > PANTRY_CANDIDATE_TIMEOUT);
 
     Pose2d robotPose = drive.getPose();
     Translation2d pantryCenter = getPantryCenter();
     Set<PantryCandidate> seenThisLoop = new HashSet<>();
+    boolean changed = false;
 
     for (Pair<ObjectIO.ObjectObservationType, Pose3d> piece : vision.getGamePiecePoses(robotPose)) {
       ObjectIO.ObjectObservationType pieceType = piece.getFirst();
@@ -388,27 +428,125 @@ public class ObjectiveTracker extends SubsystemBase {
           || dx * dx + dy * dy > MAX_OBJ_DISTANCE * MAX_OBJ_DISTANCE) continue;
 
       int level = getPantryLevel(piecePose.getZ());
-      if (level < 0 || isTrackedInPantry(level, x)) continue;
+      if (level < 0) continue;
+
+      PantryPiece tracked = findNearestPiece(level, x, PANTRY_MATCH_DISTANCE);
+      if (tracked != null) {
+        if (tracked.lastSeen != now) {
+          tracked.x = clampToPantry(tracked.x + PANTRY_X_BLEND * (x - tracked.x));
+          tracked.isCake = pieceType == ObjectIO.ObjectObservationType.CARROT_CAKE;
+          tracked.lastSeen = now;
+          tracked.unseenInView = 0.0;
+          changed = true;
+        }
+        continue;
+      }
 
       PantryCandidate candidate = findPantryCandidate(level, x);
       if (candidate == null) {
-        candidate = new PantryCandidate(level, x, pieceType);
+        candidate = new PantryCandidate(level, x, pieceType, now);
         pantryCandidates.add(candidate);
       }
       if (seenThisLoop.add(candidate)) candidate.addSighting(x, now);
-      if (candidate.sightings >= PANTRY_CONFIRMATIONS && hasPantrySlot(level)) {
-        addPantryPiece(level, candidate.x);
-        if (candidate.isCarrotCake) pantryCakes[candidate.level] += 1;
+      if (candidate.sightings >= PANTRY_CONFIRMATIONS && confirmCandidate(candidate, now)) {
         pantryCandidates.remove(candidate);
+        changed = true;
+      }
+    }
+
+    updateUnseenInView(robotPose, now, dt);
+
+    if (changed) onPantryChanged();
+  }
+
+  private boolean confirmCandidate(PantryCandidate candidate, double now) {
+    List<PantryPiece> pieces = pantry.get(candidate.level);
+
+    PantryPiece nearestUnseen = null;
+    double nearestDist = Double.POSITIVE_INFINITY;
+    PantryPiece stalest = null;
+    boolean unseenInViewNow = false;
+    for (PantryPiece piece : pieces) {
+      double dist = Math.abs(piece.x - candidate.x);
+      if (piece.lastSeen >= candidate.firstSeen) {
+        if (dist < PANTRY_SAME_PIECE_DISTANCE) return true;
+        continue;
+      }
+      if (dist < nearestDist) {
+        nearestUnseen = piece;
+        nearestDist = dist;
+      }
+      if (piece.unseenInView >= PANTRY_STALE_IN_VIEW_SEC) {
+        if (stalest == null || piece.unseenInView > stalest.unseenInView) stalest = piece;
+      } else if (piece.inView) {
+        unseenInViewNow = true;
+      }
+    }
+
+    PantryPiece moved;
+    if (nearestDist < PANTRY_SAME_PIECE_DISTANCE) {
+      moved = nearestUnseen;
+    } else if (stalest != null) {
+      moved = stalest;
+    } else if (unseenInViewNow) {
+      return false;
+    } else {
+      moved = hasPantrySlot(candidate.level) ? null : nearestUnseen;
+    }
+
+    if (moved != null) {
+      moved.x = clampToPantry(candidate.x);
+      moved.isCake = candidate.isCarrotCake;
+      moved.lastSeen = now;
+      moved.unseenInView = 0.0;
+      return true;
+    }
+
+    if (!hasPantrySlot(candidate.level)) return false;
+    pieces.add(new PantryPiece(clampToPantry(candidate.x), candidate.isCarrotCake, now));
+    onPantryChanged();
+    return true;
+  }
+
+  private void updateUnseenInView(Pose2d robotPose, double now, double dt) {
+    Pose3d cameraPose =
+        new Pose3d(robotPose)
+            .plus(
+                VisionConstants.odCamera0Offset(
+                    elevator.getPositionRad() * ElevatorConstants.DRUM_RADIUS));
+    Rotation3d cameraInverse = cameraPose.getRotation().unaryMinus();
+    double y = getPantryCenter().getY();
+    for (int level = 0; level < pantry.size(); level++) {
+      double z = getPieceZ(level);
+      for (PantryPiece piece : pantry.get(level)) {
+        piece.inView = isInCameraView(cameraPose, cameraInverse, new Translation3d(piece.x, y, z));
+        if (piece.inView && piece.lastSeen != now) piece.unseenInView += dt;
       }
     }
   }
 
-  private boolean isTrackedInPantry(int level, double x) {
-    for (double trackedX : pantry.get(level)) {
-      if (Math.abs(trackedX - x) < EXTENDED_CARROT_SIZE / 2) return true;
+  private static boolean isInCameraView(Pose3d camera, Rotation3d inverse, Translation3d point) {
+    Translation3d rel = point.minus(camera.getTranslation()).rotateBy(inverse);
+    double forward = rel.getX();
+    if (forward < CAMERA_MIN_VIEW_DISTANCE || rel.getNorm() > CAMERA_MAX_VIEW_DISTANCE)
+      return false;
+    return Math.abs(Math.atan2(rel.getY(), forward))
+            < VisionConstants.OD_CAMERA_0_HFOV_RAD / 2 - CAMERA_FOV_MARGIN_RAD
+        && Math.abs(Math.atan2(rel.getZ(), forward))
+            < VisionConstants.OD_CAMERA_0_VFOV_RAD / 2 - CAMERA_FOV_MARGIN_RAD;
+  }
+
+  private PantryPiece findNearestPiece(int level, double x, double maxDistance) {
+    PantryPiece nearest = null;
+    double nearestDist = maxDistance;
+    for (PantryPiece piece : pantry.get(level)) {
+      double dist = Math.abs(piece.x - x);
+      if (dist < nearestDist) {
+        nearest = piece;
+        nearestDist = dist;
+      }
     }
-    return false;
+    return nearest;
   }
 
   private PantryCandidate findPantryCandidate(int level, double x) {
@@ -420,29 +558,47 @@ public class ObjectiveTracker extends SubsystemBase {
     return null;
   }
 
-  private Pose3d[] getPantryPiecePoses() {
+  private Pose3d[] getPantryPiecePoses(boolean staleOnly) {
     double y = getPantryCenter().getY();
-    List<Pose3d> pantryPoses = new LinkedList<>();
+    List<Pose3d> pantryPoses = new ArrayList<>();
     for (int i = 0; i < pantry.size(); i++) {
       double z = HarvestHavocPantryLevel.heights[i].getZ();
-      for (Double x : pantry.get(i)) {
-        pantryPoses.add(new Pose3d(x, y, z, Rotation3d.kZero));
+      for (PantryPiece piece : pantry.get(i)) {
+        if (staleOnly && piece.unseenInView < PANTRY_STALE_IN_VIEW_SEC) continue;
+        pantryPoses.add(new Pose3d(piece.x, y, z, Rotation3d.kZero));
       }
     }
     return pantryPoses.toArray(new Pose3d[0]);
+  }
+
+  private static class PantryPiece {
+    double x;
+    boolean isCake;
+    double lastSeen;
+    double unseenInView;
+    boolean inView;
+
+    PantryPiece(double x, boolean isCake, double lastSeen) {
+      this.x = x;
+      this.isCake = isCake;
+      this.lastSeen = lastSeen;
+    }
   }
 
   private static class PantryCandidate {
     final int level;
     final boolean isCarrotCake;
     double x;
+    final double firstSeen;
     int sightings;
     double lastSeen;
 
-    PantryCandidate(int level, double x, ObjectIO.ObjectObservationType pieceType) {
+    PantryCandidate(
+        int level, double x, ObjectIO.ObjectObservationType pieceType, double firstSeen) {
       this.level = level;
       this.x = x;
       this.isCarrotCake = pieceType == ObjectIO.ObjectObservationType.CARROT_CAKE;
+      this.firstSeen = firstSeen;
     }
 
     void addSighting(double newX, double timestamp) {
