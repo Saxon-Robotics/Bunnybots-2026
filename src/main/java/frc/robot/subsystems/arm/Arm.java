@@ -109,7 +109,6 @@ public class Arm extends ExtendedSubsystem {
   @Override
   public void periodic() {
     pivot.periodic();
-    Logger.recordOutput("Arm/AbsolutePositionDeg", pivot.getAbsolutePosition().in(Degrees));
 
     if (ArmConstants.ENABLED) {
       disconnectedAlert.set(!pivot.isConnected());

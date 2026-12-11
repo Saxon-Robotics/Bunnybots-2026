@@ -5,6 +5,7 @@
 package frc.robot;
 
 import edu.wpi.first.net.WebServer;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.PowerDistribution;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -77,9 +78,14 @@ public class Robot extends LoggedRobot {
 
     LoggedPowerDistribution.getInstance(50, PowerDistribution.ModuleType.kRev);
 
-    Logger.start(); // Start logging! No more data receivers, replay sources, or metadata values may
-    // be added.
-    WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
+    // Start logging! No more data receivers, replay sources, or metadata values may be added.
+    Logger.start();
+
+    // Serve elastic layout to DS computer
+    if (!DriverStation.isFMSAttached()) {
+      WebServer.start(5800, Filesystem.getDeployDirectory().getPath());
+    }
+
     Elastic.selectTab("Setup");
 
     // Instantiate our RobotContainer.  This will perform all our button bindings, and put our

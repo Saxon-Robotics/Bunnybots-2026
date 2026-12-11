@@ -7,71 +7,6 @@
       "grid_layout": {
         "layouts": [
           {
-            "title": "Elevator",
-            "x": 1152.0,
-            "y": 0.0,
-            "width": 256.0,
-            "height": 384.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "AppliedVoltage",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/Elevator/AppliedVoltage",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              },
-              {
-                "title": "StatorCurrentAmps",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/Elevator/StatorCurrentAmps",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              },
-              {
-                "title": "HeightMeters",
-                "x": 1152.0,
-                "y": 128.0,
-                "width": 256.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/RealOutputs/Elevator/HeightMeters",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              },
-              {
-                "title": "VelocityRadPerSec",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/Elevator/VelocityRadPerSec",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              }
-            ]
-          },
-          {
             "title": "Trader",
             "x": 896.0,
             "y": 384.0,
@@ -108,6 +43,79 @@
                 "type": "Large Text Display",
                 "properties": {
                   "topic": "/AdvantageKit/Trader/DistanceSensor/DistanceMillimeters",
+                  "period": 0.06,
+                  "data_type": "double"
+                }
+              }
+            ]
+          },
+          {
+            "title": "End Effector",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 384.0,
+            "type": "List Layout",
+            "properties": {
+              "label_position": "TOP"
+            },
+            "children": [
+              {
+                "title": "Position (Degrees)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Radial Gauge",
+                "properties": {
+                  "topic": "/AdvantageKit/Arm/PositionDeg",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "start_angle": -100.0,
+                  "end_angle": 10.0,
+                  "min_value": -10.0,
+                  "max_value": 100.0,
+                  "number_of_labels": 0,
+                  "wrap_value": false,
+                  "show_pointer": true,
+                  "show_ticks": false
+                }
+              },
+              {
+                "title": "AppliedVoltage",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Large Text Display",
+                "properties": {
+                  "topic": "/AdvantageKit/Gripper/AppliedVoltage",
+                  "period": 0.06,
+                  "data_type": "double"
+                }
+              },
+              {
+                "title": "StatorCurrentAmps",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Large Text Display",
+                "properties": {
+                  "topic": "/AdvantageKit/Gripper/StatorCurrentAmps",
+                  "period": 0.06,
+                  "data_type": "double"
+                }
+              },
+              {
+                "title": "VelocityRPS",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Large Text Display",
+                "properties": {
+                  "topic": "/AdvantageKit/Gripper/VelocityRPS",
                   "period": 0.06,
                   "data_type": "double"
                 }
@@ -344,71 +352,6 @@
       "grid_layout": {
         "layouts": [
           {
-            "title": "Elevator",
-            "x": 1152.0,
-            "y": 0.0,
-            "width": 256.0,
-            "height": 384.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "AppliedVoltage",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/Elevator/AppliedVoltage",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              },
-              {
-                "title": "StatorCurrentAmps",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/Elevator/StatorCurrentAmps",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              },
-              {
-                "title": "HeightMeters",
-                "x": 1152.0,
-                "y": 128.0,
-                "width": 256.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/RealOutputs/Elevator/HeightMeters",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              },
-              {
-                "title": "VelocityRadPerSec",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Large Text Display",
-                "properties": {
-                  "topic": "/AdvantageKit/Elevator/VelocityRadPerSec",
-                  "period": 0.06,
-                  "data_type": "double"
-                }
-              }
-            ]
-          },
-          {
             "title": "Trader",
             "x": 896.0,
             "y": 384.0,
@@ -445,6 +388,79 @@
                 "type": "Large Text Display",
                 "properties": {
                   "topic": "/AdvantageKit/Trader/DistanceSensor/DistanceMillimeters",
+                  "period": 0.06,
+                  "data_type": "double"
+                }
+              }
+            ]
+          },
+          {
+            "title": "End Effector",
+            "x": 1152.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 384.0,
+            "type": "List Layout",
+            "properties": {
+              "label_position": "TOP"
+            },
+            "children": [
+              {
+                "title": "Position (Degrees)",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Radial Gauge",
+                "properties": {
+                  "topic": "/AdvantageKit/Arm/PositionDeg",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "start_angle": -100.0,
+                  "end_angle": 10.0,
+                  "min_value": -10.0,
+                  "max_value": 100.0,
+                  "number_of_labels": 0,
+                  "wrap_value": false,
+                  "show_pointer": true,
+                  "show_ticks": false
+                }
+              },
+              {
+                "title": "AppliedVoltage",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Large Text Display",
+                "properties": {
+                  "topic": "/AdvantageKit/Gripper/AppliedVoltage",
+                  "period": 0.06,
+                  "data_type": "double"
+                }
+              },
+              {
+                "title": "VelocityRPS",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Large Text Display",
+                "properties": {
+                  "topic": "/AdvantageKit/Gripper/VelocityRPS",
+                  "period": 0.06,
+                  "data_type": "double"
+                }
+              },
+              {
+                "title": "StatorCurrentAmps",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Large Text Display",
+                "properties": {
+                  "topic": "/AdvantageKit/Gripper/StatorCurrentAmps",
                   "period": 0.06,
                   "data_type": "double"
                 }
@@ -897,7 +913,7 @@
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/SelfDriving/StartTeleop",
+              "topic": "/AdvantageKit/NetworkInputs/SelfDriving/StartTeleop",
               "period": 0.06,
               "data_type": "boolean"
             }

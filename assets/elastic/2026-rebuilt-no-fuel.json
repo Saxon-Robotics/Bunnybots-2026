@@ -1,0 +1,19 @@
+{
+  "game": "Rebuilt (No Fuel)",
+  "source-url": "https://www.chiefdelphi.com/t/2026-rebuilt-high-resolution-field-image/510611",
+  "field-image": "assets/fields/2026-field-no-fuel.png",
+  "field-corners": {
+    "top-left": [
+      130,
+      145
+    ],
+    "bottom-right": [
+      3136,
+      1642
+    ]
+  },
+  "field-size": [
+    16.0,
+    8.0
+  ]
+}
