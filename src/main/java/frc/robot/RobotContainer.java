@@ -360,15 +360,10 @@ public class RobotContainer {
     driverController.x().whileTrue(lockWheels);
     driverController.y().onTrue(zeroGyro);
     driverController.a().onTrue(tableAlign).whileTrue(autoAlign);
-    BooleanSupplier isPossessing = () -> gripper.isLoaded() || trader.isLoaded();
-    Command ovenOrRampAlign = new ConditionalCommand(ovenAlign, rampAlign, isPossessing);
-    driverController.leftBumper().onTrue(ovenOrRampAlign).whileTrue(autoAlign);
-    driverController.rightBumper().and(isPossessing).whileTrue(pantryAlign);
-    driverController
-        .rightBumper()
-        .and(() -> !isPossessing.getAsBoolean())
-        .onTrue(depotAlign)
-        .whileTrue(autoAlign);
+    driverController.leftBumper().whileTrue(pantryAlign);
+    driverController.leftTrigger().onTrue(depotAlign).whileTrue(autoAlign);
+    driverController.rightBumper().onTrue(ovenAlign).whileTrue(autoAlign);
+    driverController.rightTrigger().onTrue(rampAlign).whileTrue(autoAlign);
     driverController.b().whileTrue(speedLimit);
 
     /* operator controls */
@@ -410,14 +405,6 @@ public class RobotContainer {
       keyboard.button(6).whileTrue(gripperIntake);
       keyboard.button(7).whileTrue(gripperEject);
       keyboard.button(8).whileTrue(traderEject);
-
-      keyboard.button(12).onTrue(ovenOrRampAlign).whileTrue(autoAlign);
-      keyboard.button(13).and(isPossessing).whileTrue(pantryAlign);
-      keyboard
-          .button(13)
-          .and(new Trigger(isPossessing).negate())
-          .onTrue(depotAlign)
-          .whileTrue(autoAlign);
 
       // drop carrots
       keyboard
