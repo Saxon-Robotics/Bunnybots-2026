@@ -29,7 +29,7 @@
       "translation_target": {
         "x_meters": 4.85632,
         "y_meters": 4.14688,
-        "intermediate_handoff_radius_meters": 0.78,
+        "intermediate_handoff_radius_meters": 0.729,
         "handoff_radius_source": "auto"
       },
       "rotation_target": {
@@ -62,8 +62,13 @@
       {
         "value": 4.5,
         "start_ordinal": 1,
-        "end_ordinal": 3,
+        "end_ordinal": 2,
         "source": "auto_velocity"
+      },
+      {
+        "value": 3.0,
+        "start_ordinal": 3,
+        "end_ordinal": 3
       }
     ]
   }
