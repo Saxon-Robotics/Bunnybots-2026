@@ -10,8 +10,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 public final class GripperConstants {
   public static final double RPS = 50;
   public static final double VOLTAGE = 7.0;
-  public static final double STATIC_HOLDING_VOLTAGE = -1.0;
-  public static final double MOVING_HOLDING_VOLTAGE = -2.0;
+  public static final double STATIC_HOLDING_VOLTAGE = -1.75;
+  public static final double MOVING_HOLDING_VOLTAGE = -2.75;
 
   public static final double MOI = 0.002;
 
