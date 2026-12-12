@@ -19,9 +19,16 @@
       "intermediate_handoff_radius_meters": 0.45
     },
     {
+      "type": "translation",
+      "x_meters": 2.75206,
+      "y_meters": 6.8579,
+      "intermediate_handoff_radius_meters": 0.481,
+      "handoff_radius_source": "auto"
+    },
+    {
       "type": "rotation",
       "rotation_radians": 1.55305,
-      "t_ratio": 0.48657,
+      "t_ratio": 0.47515,
       "profiled_rotation": true
     },
     {
@@ -47,15 +54,15 @@
         "source": "auto_velocity"
       },
       {
-        "value": 3.24,
+        "value": 2.76,
         "start_ordinal": 1,
         "end_ordinal": 1,
         "source": "auto_velocity"
       },
       {
-        "value": 4.5,
+        "value": 4.44,
         "start_ordinal": 2,
-        "end_ordinal": 2,
+        "end_ordinal": 3,
         "source": "auto_velocity"
       }
     ]
