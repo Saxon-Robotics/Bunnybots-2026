@@ -42,9 +42,22 @@
           }
         },
         {
-          "type": "named",
+          "type": "race",
           "data": {
-            "name": "CarrotToPantry"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "GripperHold"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "CarrotToPantry"
+                }
+              }
+            ]
           }
         },
         {
@@ -79,9 +92,22 @@
           }
         },
         {
-          "type": "named",
+          "type": "race",
           "data": {
-            "name": "CarrotTwoToPantry"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "GripperHold"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "CarrotTwoToPantry"
+                }
+              }
+            ]
           }
         },
         {

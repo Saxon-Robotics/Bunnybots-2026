@@ -13,7 +13,7 @@
         {
           "type": "named",
           "data": {
-            "name": "ScoreL1"
+            "name": "ScoreL3"
           }
         },
         {
@@ -42,15 +42,28 @@
           }
         },
         {
-          "type": "named",
+          "type": "race",
           "data": {
-            "name": "CarrotToPantry"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "GripperHold"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "CarrotToPantry"
+                }
+              }
+            ]
           }
         },
         {
           "type": "named",
           "data": {
-            "name": "ScoreL1"
+            "name": "ScoreL3"
           }
         },
         {
@@ -79,15 +92,28 @@
           }
         },
         {
-          "type": "named",
+          "type": "race",
           "data": {
-            "name": "CarrotTwoToPantry"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "GripperHold"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "CarrotTwoToPantry"
+                }
+              }
+            ]
           }
         },
         {
           "type": "named",
           "data": {
-            "name": "ScoreL1"
+            "name": "ScoreL3"
           }
         },
         {
