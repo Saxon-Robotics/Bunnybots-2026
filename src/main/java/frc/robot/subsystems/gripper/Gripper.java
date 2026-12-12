@@ -113,7 +113,8 @@ public class Gripper extends SubsystemBase {
   }
 
   public Command holdVoltage() {
-    return startEnd(() -> roller.runVoltage(GripperConstants.MOVING_HOLDING_VOLTAGE), () -> roller.stop());
+    return startEnd(
+        () -> roller.runVoltage(GripperConstants.MOVING_HOLDING_VOLTAGE), () -> roller.stop());
   }
 
   private boolean hasGamePiece() {
