@@ -42,15 +42,28 @@
           }
         },
         {
-          "type": "named",
+          "type": "race",
           "data": {
-            "name": "CarrotToPantry"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "GripperHold"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "CarrotToPantry"
+                }
+              }
+            ]
           }
         },
         {
           "type": "named",
           "data": {
-            "name": "ScoreL1"
+            "name": "ScoreL2"
           }
         },
         {

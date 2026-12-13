@@ -1,0 +1,87 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "named",
+          "data": {
+            "name": "PantryToCarrotResetPose"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "ScoreL3"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "ElevatorStow"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "PantryToCarrot"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "IntakeGround"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "race",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "GripperHold"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "CarrotToPantry"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "ScoreL3"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "ElevatorStow"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "PantryToWait"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": false,
+  "folder": null,
+  "choreoAuto": false
+}

@@ -478,6 +478,7 @@ public class RobotContainer {
     NamedCommands.registerCommand("ScoreOven", scoreOven);
     NamedCommands.registerCommand("IntakeRamp", intakeFromRamp);
     NamedCommands.registerCommand("IntakeGround", intakeFromGround);
+    NamedCommands.registerCommand("GripperHold", gripper.holdVoltage());
 
     NamedCommands.registerCommand("ElevatorStow", elevator.stow());
     NamedCommands.registerCommand("ElevatorRamp", elevator.ramp());

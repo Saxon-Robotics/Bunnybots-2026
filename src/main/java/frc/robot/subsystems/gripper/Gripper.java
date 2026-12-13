@@ -112,6 +112,11 @@ public class Gripper extends SubsystemBase {
         });
   }
 
+  public Command holdVoltage() {
+    return startEnd(
+        () -> roller.runVoltage(GripperConstants.MOVING_HOLDING_VOLTAGE), () -> roller.stop());
+  }
+
   private boolean hasGamePiece() {
     if (Constants.currentMode == Constants.Mode.SIM) {
       return SimulationManager.getInstance().isGripperLoaded();

@@ -9,7 +9,6 @@ import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.gripper.Gripper;
 import frc.robot.subsystems.gripper.GripperConstants;
 import frc.robot.subsystems.trader.Trader;
-import frc.robot.util.AutoAlign;
 import org.littletonrobotics.junction.Logger;
 
 public class Autos {
@@ -56,15 +55,14 @@ public class Autos {
 
   public static Command scorePantry(
       int level, Drive drive, Elevator elevator, Arm arm, Gripper gripper) {
-    return Commands.runOnce(() -> AutoAlign.setTarget(AutoAlign.Target.PANTRY, drive.getPose()))
-        .andThen(DriveCommands.alignToTarget(drive, AutoAlign::getLastAPTarget))
-        .andThen(
-            switch (level) {
-              case 0 -> elevator.l1();
-              case 1 -> elevator.l2();
-              case 2 -> elevator.l3();
-              default -> Commands.none();
-            })
+    Command raiseElevator =
+        switch (level) {
+          case 0 -> elevator.l1();
+          case 1 -> elevator.l2();
+          case 2 -> elevator.l3();
+          default -> Commands.none();
+        };
+    return raiseElevator
         .andThen(Superstructure.outtake(arm, gripper).withTimeout(GripperConstants.OUTTAKE_TIMEOUT))
         .andThen(elevator.stow());
   }
